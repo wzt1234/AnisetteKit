@@ -16,6 +16,9 @@ public enum Constants {
         public static let headerVersion  = "1.0.1"
         public static let authApp        = "com.apple.gs.xcode.auth"
         public static let userAgent      = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.dt.Xcode/26.0)"
+        public static let clientAppName        = "SideStore"
+        public static let clientBundleID       = "com.SideStore.SideStore"
+        public static let fallbackSerialNumber = "C02000000000"
     }
 
     // https://idmsa.apple.com/appleauth/auth/devices
@@ -126,8 +129,10 @@ public enum Constants {
     }
 
     public enum Anisette {
-        public static let defaultClientInfo     = AnisetteConstants.defaultClientInfo
-        public static let defaultUserAgent      = AnisetteConstants.defaultUserAgent
+        // 不用 AnisetteKit 默认档案（小写 <macOS;...> 触发 HTTP 503）；
+        // 档案用 iloader 公开实测通过的 26.2.2;25C56。
+        public static let defaultClientInfo     = "<MacBookPro17,1> <Mac OS X;26.2.2;25C56> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+        public static let defaultUserAgent      = "com.apple.akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
 
         public enum URLs {
             public static let grandSlamLookup   = AnisetteConstants.URLs.grandSlamLookup

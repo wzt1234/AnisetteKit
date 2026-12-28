@@ -83,6 +83,9 @@ public struct RemoteAnisetteDataProvider: AnisetteDataProvider, Sendable {
                     }
                     return try AnisetteDataResponse(from: json)
                 }
+                // 带 adi.pb 时 V3 失败直接报错抛给上层触发重签，
+                // 不再静默退回已挂的 V1 共享节点
+                throw AnisetteError.badServerResponse(statusCode: -1, payload: "V3 get_headers failed")
             }
         }
 

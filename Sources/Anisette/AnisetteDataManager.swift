@@ -433,7 +433,9 @@ public final class AnisetteDataManager: @unchecked Sendable {
             }
         }
 
-        let clientInfo = headers?.clientInfo ?? Constants.Anisette.defaultClientInfo
+        // Provisioning 与登录全流程统一规范化档案，避免小写 <macOS; 触发 503
+        let clientInfo = (headers?.clientInfo ?? Constants.Anisette.defaultClientInfo)
+            .replacingOccurrences(of: "<macOS;", with: "<Mac OS X;")
         let client = try await getClient(for: resolvedMode, clientInfo: clientInfo)
 
         do {
@@ -457,6 +459,20 @@ public final class AnisetteDataManager: @unchecked Sendable {
 
             return (anisetteData, newBlob)
         } catch {
+            // -45061：旧 adi.pb 不被接受。作废旧凭证重做一次 Provisioning，
+            // 不退回 V1 共享节点（对齐 xcross PR #322 的处理）
+            if existingAdiBlob != nil,
+               "\(error)".contains("-45061") || error.localizedDescription.contains("-45061") {
+                debugLog("[AnisetteDataManager] adi.pb rejected (-45061), reprovisioning once...")
+                remoteCache = nil
+                let (rawHeaders, newBlob) = try await client.getAnisetteData(
+                    identifier: identifier,
+                    storage: .memory(existingBlob: nil),
+                    headers: headers
+                )
+                let anisetteData = try Self.validateAndCreateAnisetteData(from: rawHeaders)
+                return (anisetteData, newBlob)
+            }
             if case .remote(let serverURL) = resolvedMode, remoteCache?.serverURL == serverURL {
                 remoteCache = nil
             }
