@@ -9,11 +9,20 @@
 import Foundation
 
 public enum AnisetteConstants {
-    public static let defaultClientInfo     = "<MacBookPro18,3> <macOS;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
-    public static let defaultUserAgent      = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.akd/1.0)"
-    public static let defaultRoutingInfo    = "17106176"    // 0x01050500 default US routing code 
+    // 2026-12-28 登录修复：小写 <macOS; 触发 HTTP 503，统一 <Mac OS X;；
+    // 档案用 iloader 公开实测通过的 26.2.2;25C56（27.2.1;26B131 被 -29004 拒）。
+    public static let defaultClientInfo     = "<MacBookPro17,1> <Mac OS X;26.2.2;25C56> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+    public static let defaultUserAgent      = "com.apple.akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
+    public static let defaultRoutingInfo    = "17106176"    // 0x01050500 default US routing code
     public static let defaultLocalUserID    = "0000000000000000000000000000000000000000000000000000000000000001"
-    public static let defaultSerialNumber   = "0"
+    // 序列号 "0"/空会被 GrandSlam 打成 -29004，用非零兜底值。
+    public static let defaultSerialNumber   = "C02000000000"
+    public static let fallbackSerialNumber  = "C02000000000"
+    // 2026-12-25 起 GrandSlam 要求请求报明客户端 App 身份，
+    // Provisioning（lookup/SPIM/PTM）与登录统一带同一套身份头。
+    public static let clientAppName         = "SideStore"
+    public static let clientBundleID        = "com.SideStore.SideStore"
+    public static let authApp               = "com.apple.gs.xcode.auth"
     public static let defaultLocale         = "en_US"
     public static let defaultTimeZone       = "UTC"
     public static let posixLocaleIdentifier = "en_US_POSIX"
@@ -39,6 +48,10 @@ public enum AnisetteConstants {
         public static let clientTime       = "X-Apple-I-Client-Time"
         public static let locale           = "X-Apple-Locale"
         public static let timeZone         = "X-Apple-I-TimeZone"
+        public static let clientAppName    = "X-Apple-Client-App-Name"
+        public static let clientBundleID   = "X-Apple-I-Client-Bundle-Id"
+        public static let appInfo          = "X-Apple-App-Info"
+        public static let xcodeVersion     = "X-Xcode-Version"
     }
 
     public enum Files {

@@ -23,6 +23,10 @@ public struct AnisetteRequestHeaders: Sendable, Codable, Equatable, Hashable {
     public var timeZone: String? = nil
     public var contentType: String? = nil
     public var accept: String? = nil
+    public var clientAppName: String? = nil
+    public var clientBundleID: String? = nil
+    public var appInfo: String? = nil
+    public var xcodeVersion: String? = nil
     public var rawHeaders: [String: String] = [:]
 
     public init() {}
@@ -42,6 +46,9 @@ public struct AnisetteRequestHeaders: Sendable, Codable, Equatable, Hashable {
             $0.timeZone     = AnisetteConstants.defaultTimeZone
             $0.contentType  = AnisetteConstants.Headers.contentTypePlist
             $0.accept       = AnisetteConstants.Headers.acceptAll
+            $0.clientAppName  = AnisetteConstants.clientAppName
+            $0.clientBundleID = AnisetteConstants.clientBundleID
+            $0.appInfo        = AnisetteConstants.authApp
         }
     }
 
@@ -62,6 +69,10 @@ public struct AnisetteRequestHeaders: Sendable, Codable, Equatable, Hashable {
         if let v = overrides.timeZone        { copy.timeZone        = v }
         if let v = overrides.contentType     { copy.contentType     = v }
         if let v = overrides.accept          { copy.accept          = v }
+        if let v = overrides.clientAppName   { copy.clientAppName   = v }
+        if let v = overrides.clientBundleID  { copy.clientBundleID  = v }
+        if let v = overrides.appInfo         { copy.appInfo         = v }
+        if let v = overrides.xcodeVersion    { copy.xcodeVersion    = v }
         return copy
     }
 

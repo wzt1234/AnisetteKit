@@ -32,8 +32,18 @@ public struct AnisetteHeadersDTO: Sendable, Equatable {
         if let v = headers.localUserID     { dict[AnisetteConstants.Headers.localUserID]     = v }
         if let v = headers.routingInfo     { dict[AnisetteConstants.Headers.routingInfo]     = v }
         if let v = headers.deviceID        { dict[AnisetteConstants.Headers.deviceID]        = v }
-        if let v = headers.serialNumber    { dict[AnisetteConstants.Headers.serialNumber]    = v }
-        if let v = headers.clientInfo      { dict[AnisetteConstants.Headers.clientInfo]      = v }
+        // 序列号 "0"/空兜底为非零值，避免 -29004；小写 <macOS; 规范化避免 503。
+        let serial = headers.serialNumber.flatMap { ($0.isEmpty || $0 == "0") ? nil : $0 }
+            ?? AnisetteConstants.fallbackSerialNumber
+        dict[AnisetteConstants.Headers.serialNumber] = serial
+        if let v = headers.clientInfo {
+            dict[AnisetteConstants.Headers.clientInfo] =
+                v.replacingOccurrences(of: "<macOS;", with: "<Mac OS X;")
+        }
+        if let v = headers.clientAppName   { dict[AnisetteConstants.Headers.clientAppName]   = v }
+        if let v = headers.clientBundleID  { dict[AnisetteConstants.Headers.clientBundleID]  = v }
+        if let v = headers.appInfo         { dict[AnisetteConstants.Headers.appInfo]         = v }
+        if let v = headers.xcodeVersion    { dict[AnisetteConstants.Headers.xcodeVersion]    = v }
         if let v = headers.userAgent       { dict[AnisetteConstants.Headers.userAgent]       = v }
         if let v = headers.clientTime {
             dict[AnisetteConstants.Headers.clientTime] = v
@@ -65,6 +75,10 @@ public struct AnisetteHeadersDTO: Sendable, Equatable {
         h.timeZone        = dictionary[caseSensitive: isCaseSensitive, AnisetteConstants.Headers.timeZone]
         h.contentType     = dictionary[caseSensitive: isCaseSensitive, AnisetteConstants.Headers.contentType]
         h.accept          = dictionary[caseSensitive: isCaseSensitive, AnisetteConstants.Headers.accept]
+        h.clientAppName   = dictionary[caseSensitive: isCaseSensitive, AnisetteConstants.Headers.clientAppName]
+        h.clientBundleID  = dictionary[caseSensitive: isCaseSensitive, AnisetteConstants.Headers.clientBundleID]
+        h.appInfo         = dictionary[caseSensitive: isCaseSensitive, AnisetteConstants.Headers.appInfo]
+        h.xcodeVersion    = dictionary[caseSensitive: isCaseSensitive, AnisetteConstants.Headers.xcodeVersion]
         h.rawHeaders      = dictionary
         return h
     }
